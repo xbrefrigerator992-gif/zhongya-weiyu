@@ -1,0 +1,48 @@
+name: 哈萨克斯坦卫浴市场周报
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'     # 每周一 UTC 08:00 (北京时间 16:00)
+  workflow_dispatch:         # 支持手动触发
+
+jobs:
+  scrape-and-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: |
+          pip install -r src/requirements.txt
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: 采集数据
+        env:
+          BAIDU_TRANSLATE_APP_ID: ${{ secrets.BAIDU_TRANSLATE_APP_ID }}
+          BAIDU_TRANSLATE_API_KEY: ${{ secrets.BAIDU_TRANSLATE_API_KEY }}
+        run: |
+          python src/main.py kaspi
+
+      - name: 导出数据
+        run: |
+          python src/main.py export
+
+      - name: 生成报告
+        run: |
+          python src/main.py report
+
+      - name: 提交到仓库
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A data/ outputs/
+          git diff --quiet && git diff --staged --quiet || \
+            (git commit -m "chore: 每周市场数据更新 $(date +'%Y-%m-%d')" && git push)

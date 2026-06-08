@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.so
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (raw scraped data - large)
+data/raw/
+
+# Auth credentials (never commit)
+*.pem
+*.key
+*.cert
+**/credentials.json
+
+# Environment
+.env
+*.env.local
+
+# Translations cache
+outputs/translations/
+
+# Logs
+*.log
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
